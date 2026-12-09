@@ -1,0 +1,50 @@
+# mise configuration for gim
+# Docs: https://mise.jdx.dev/configuration.html
+
+[tools]
+go = "1.27.0"
+golangci-lint = "2"
+
+[tasks.fmt]
+description = "Format Go code and organize imports (gofmt + goimports)"
+run = "golangci-lint fmt ./..."
+
+[tasks."fmt:check"]
+description = "Verify Go code formatting without modifying files"
+run = "golangci-lint fmt --diff ./..."
+
+[tasks.lint]
+description = "Run golangci-lint static analysis and Google Go style checks"
+run = "golangci-lint run --build-tags=integration ./..."
+
+[tasks."lint:fix"]
+description = "Run golangci-lint and apply supported auto-fixes"
+run = "golangci-lint run --build-tags=integration --fix ./..."
+
+[tasks.vet]
+description = "Run go vet static checks"
+run = "go vet -tags=integration ./..."
+
+[tasks.test]
+description = "Run Go unit tests and examples with coverage"
+run = "go test -coverpkg=. . ./test/unit/..."
+
+[tasks."test:race"]
+description = "Run Go unit tests with race detector (requires CGO)"
+run = "go test -race -coverpkg=. . ./test/unit/..."
+
+[tasks."test:integration"]
+description = "Run end-to-end integration tests against a compiled sample binary"
+run = "go test -tags=integration -v ./test/integration/..."
+
+[tasks.check]
+description = "Run standard quality checks (formatting, linting, unit tests)"
+depends = ["fmt:check", "lint", "test"]
+
+[tasks."check:all"]
+description = "Run all quality checks including integration tests"
+depends = ["fmt:check", "lint", "test", "test:integration"]
+
+[tasks."docs:serve"]
+description = "Serve Docsify user documentation locally at http://localhost:3000"
+run = "python -m http.server 3000 -d docs"

@@ -1,0 +1,20 @@
+# Go binaries and test artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+cover
+coverage.*
+
+# Go workspace file
+go.work
+go.work.sum
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

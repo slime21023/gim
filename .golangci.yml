@@ -1,0 +1,148 @@
+# golangci-lint v2 configuration
+# Aligned with Google Go Style Guide (https://google.github.io/styleguide/go/)
+# and strict static analysis for github.com/slime21023/gim.
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    gofmt:
+      simplify: true
+    goimports:
+      local-prefixes:
+        - github.com/slime21023/gim
+  exclusions:
+    generated: lax
+
+linters:
+  default: none
+  enable:
+    # --- Core Correctness & Static Analysis ---
+    - errcheck       # Ensure errors are checked (Google Go: Handle Errors)
+    - errorlint      # Proper error wrapping (%w), errors.Is, and errors.As
+    - govet          # Standard Go vet analyzers (shadow, nilness, printf, etc.)
+    - ineffassign    # Detect ineffectual assignments
+    - nilerr         # Detect returning nil even when err != nil
+    - nilnil         # Detect returning both nil value and nil error
+    - staticcheck    # Comprehensive static analysis (SA*), simplifications (S1*), and style (ST1*)
+    - unused         # Detect unused constants, variables, functions, and types
+
+    # --- Google Go Style Guide Enforcement ---
+    - gocritic       # Idiomatic Go, style, and diagnostic checks
+    - godot          # Ensure doc comments end with a period
+    - misspell       # Enforce US English spelling in comments and strings
+    - nolintlint     # Require specific linter names and explanations on //nolint directives
+    - predeclared    # Prevent shadowing Go predeclared identifiers
+    - revive         # Configurable Google Go style rules (naming, error flow, comments, context)
+    - unconvert      # Remove unnecessary type conversions
+    - unparam        # Detect unused function parameters
+
+    # --- Safety, Security & Modern Go ---
+    - bodyclose      # Ensure HTTP response bodies are closed
+    - exhaustive     # Check exhaustiveness of enum switch statements
+    - gosec          # Security-focused static analysis
+    - modernize      # Suggest modern Go standard library idioms
+
+    # --- Testing Best Practices (stdlib testing) ---
+    - thelper        # Ensure test helpers call t.Helper()
+    - tparallel      # Detect inappropriate usage of t.Parallel()
+
+  settings:
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+
+    errorlint:
+      errorf: true
+      asserts: true
+      comparison: true
+
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+      disabled-checks:
+        - hugeParam # Request is intentionally passed by value (small struct)
+
+    godot:
+      scope: declarations
+      capital: false
+
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment # Too noisy for small, clarity-first structs
+
+    misspell:
+      locale: US
+
+    nolintlint:
+      allow-unused: false
+      require-explanation: true
+      require-specific: true
+
+    revive:
+      rules:
+        # Google Go Style: Naming & Comments
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: var-declaration
+        - name: receiver-naming
+        - name: time-naming
+        - name: error-naming
+        - name: error-strings
+        - name: error-return
+        - name: unexported-return
+        - name: redefines-builtin-id
+
+        # Google Go Style: Control Flow & Readability (Indent Error Flow)
+        - name: indent-error-flow
+        - name: superfluous-else
+        - name: early-return
+        - name: empty-block
+        - name: unreachable-code
+        - name: increment-decrement
+        - name: range
+
+        # Google Go Style: Context & Imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: blank-imports
+
+        # Cleanliness
+        - name: unused-parameter
+        - name: unused-receiver
+
+    staticcheck:
+      checks:
+        - all
+
+  exclusions:
+    generated: lax
+    presets:
+      - common-false-positives
+      - std-error-handling
+    rules:
+      # Relax overly strict checks in test files
+      - path: _test\.go
+        linters:
+          - errcheck
+          - gosec
+          - unparam
+      - path: _test\.go
+        linters:
+          - revive
+        text: "unused-parameter|exported|package-comments"
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
